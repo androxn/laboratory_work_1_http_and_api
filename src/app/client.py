@@ -1,16 +1,13 @@
-"""Клиент каталога горячего кофе SampleAPIs.
+"""Клиент SampleAPIs Coffee.
 
-Создание выполняет POST https://api.sampleapis.com/coffee/hot.
-Запрос передаёт Content-Type application/json и Accept application/json.
-Клиент отправляет объект с обязательными полями title (название, строка),
-description (описание, строка), ingredients (массив строк) и image (URL
-изображения, строка). Для выдачи идентификатора сервером id опускается.
+Для создания напитка отправляем POST на https://api.sampleapis.com/coffee/hot
+с заголовками Content-Type и Accept со значением application/json.
+В теле обязательны title, description и image (строки) и ingredients
+(список строк). id назначает сервер.
 
-Мок подтверждает HTTP 201 с созданным объектом и целым id. Запрос без
-обязательного ключа получает 400. Наличие ключей проверяет сервер, а
-указанные типы описывают используемую форму данных. Клиент проверяет
-статус, Content-Type и форму ответа, а для POST ещё и целочисленный id.
-Также принимается HTTP 200 с тем же объектом.
+На моке запрос со всеми полями вернул 201 и объект с id, а без нужного
+поля получил 400. Клиент также принимает 200, если в ответе JSON-объект
+с целым id.
 """
 
 import requests
@@ -44,18 +41,10 @@ class SampleApisCoffeeClient:
             raise CoffeeApiError("Ответ POST должен содержать целочисленный id.")
         return created
 
-    def replace_drink(
-        self,
-        drink_id: int,
-        payload: JsonObject,
-    ) -> JsonObject:
+    def replace_drink(self, drink_id: int, payload: JsonObject) -> JsonObject:
         return self._request_object("PUT", f"/{drink_id}", payload)
 
-    def update_drink(
-        self,
-        drink_id: int,
-        changes: JsonObject,
-    ) -> JsonObject:
+    def update_drink(self, drink_id: int, changes: JsonObject) -> JsonObject:
         return self._request_object("PATCH", f"/{drink_id}", changes)
 
     def delete_drink(self, drink_id: int) -> None:

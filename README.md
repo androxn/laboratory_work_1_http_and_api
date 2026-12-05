@@ -9,15 +9,16 @@
 
 ## Запуск решения
 
-Из корня репозитория запустите `python -m pip install -r requirements.txt` и `python -m pytest`.
-Для полного сценария на локальном моке запустите `python mock_server/server.py` в одном терминале, а в другом выполните команду ниже.
+Установите зависимости через `python -m pip install -r requirements.txt`.
+Тесты запускаются командой `python -m pytest`.
+Для проверки на моке запустите `python mock_server/server.py` в одном терминале. Во втором выполните команду ниже.
 
 ```bash
 COFFEE_BASE_URL=http://127.0.0.1:8000/coffee/hot PYTHONPATH=src python -m app.main
 ```
 
-Для публичного каталога используйте `PYTHONPATH=src python -m app.main`.
-Мок возвращает HTTP 200 и пустой объект на DELETE, а следующий GET по тому же id возвращает 404.
+Для публичного API достаточно `PYTHONPATH=src python -m app.main`.
+После DELETE программа проверяет, что запись уже не находится по id.
 
 Дополнительные задания лежат в [city_summary](city_summary/README.md) (ДЗ2) и [library-api](library-api/README.md) (ДЗ3).
 
