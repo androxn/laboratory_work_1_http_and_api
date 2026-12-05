@@ -7,6 +7,20 @@
 
 Формат: группы по 4–5 человек, общий результат — запускаемая программа и защита решения.
 
+## Запуск решения
+
+Установите зависимости через `python -m pip install -r requirements.txt`.
+Тесты запускаются командой `python -m pytest`.
+Для проверки на моке запустите `python mock_server/server.py` в одном терминале. Во втором выполните команду ниже.
+
+```bash
+COFFEE_BASE_URL=http://127.0.0.1:8000/coffee/hot PYTHONPATH=src python -m app.main
+```
+
+Для публичного API достаточно `PYTHONPATH=src python -m app.main`.
+После DELETE программа проверяет, что запись уже не находится по id.
+
+
 ---
 
 ## Как начать

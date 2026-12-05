@@ -1,20 +1,18 @@
-"""
-Описание запроса создания горячего кофе
----------------------------------------
-Заполните этот docstring после исследования API.
+"""Клиент SampleAPIs Coffee.
 
-Укажите:
-- HTTP-метод и URL;
-- необходимые заголовки;
-- параметры JSON-тела (тип, обязательность, ограничения);
-- какие поля задаёт клиент, а какие создаёт сервер;
-- ожидаемый успешный статус и форму ответа;
-- какие правила подтверждены запросами к API, а какие проверяете только в клиенте.
+Для создания напитка отправляем POST на https://api.sampleapis.com/coffee/hot
+с заголовками Content-Type и Accept со значением application/json.
+В теле обязательны title, description и image (строки) и ingredients
+(список строк). id назначает сервер.
 
-Формальная OpenAPI / JSON Schema не требуется.
+На моке запрос со всеми полями вернул 201 и объект с id, а без нужного
+поля получил 400. Клиент также принимает 200, если в ответе JSON-объект
+с целым id.
 """
 
 import requests
+
+from app.exceptions import CoffeeApiError, CoffeeNotFoundError
 
 JsonObject = dict[str, object]
 
@@ -29,30 +27,51 @@ class SampleApisCoffeeClient:
         self._timeout = timeout
 
     def list_drinks(self) -> list[JsonObject]:
-        raise NotImplementedError
+        data = self._read_json(self._request("GET"))
+        if not isinstance(data, list) or not all(isinstance(item, dict) for item in data):
+            raise CoffeeApiError("Список напитков должен быть массивом объектов.")
+        return data
 
     def get_drink(self, drink_id: int) -> JsonObject:
-        raise NotImplementedError
+        return self._request_object("GET", f"/{drink_id}")
 
     def create_drink(self, payload: JsonObject) -> JsonObject:
-        raise NotImplementedError
+        created = self._request_object("POST", payload=payload)
+        if type(created.get("id")) is not int:
+            raise CoffeeApiError("Ответ POST должен содержать целочисленный id.")
+        return created
 
-    def replace_drink(
-        self,
-        drink_id: int,
-        payload: JsonObject,
-    ) -> JsonObject:
-        raise NotImplementedError
+    def replace_drink(self, drink_id: int, payload: JsonObject) -> JsonObject:
+        return self._request_object("PUT", f"/{drink_id}", payload)
 
-    def update_drink(
-        self,
-        drink_id: int,
-        changes: JsonObject,
-    ) -> JsonObject:
-        raise NotImplementedError
+    def update_drink(self, drink_id: int, changes: JsonObject) -> JsonObject:
+        return self._request_object("PATCH", f"/{drink_id}", changes)
 
     def delete_drink(self, drink_id: int) -> None:
-        raise NotImplementedError
+        response = self._request("DELETE", f"/{drink_id}")
+        if response.content:
+            self._read_json(response)
+
+    def _request_object(
+        self, method: str, path: str = "", payload: JsonObject | None = None
+    ) -> JsonObject:
+        data = self._read_json(self._request(method, path, payload))
+        if not isinstance(data, dict):
+            raise CoffeeApiError(f"{method} должен вернуть JSON-объект.")
+        return data
+
+    @staticmethod
+    def _read_json(response: requests.Response) -> object:
+        content_type = response.headers.get("Content-Type", "").partition(";")[0]
+        content_type = content_type.strip().lower()
+        if content_type != "application/json" and not content_type.endswith("+json"):
+            raise CoffeeApiError(f"Ожидался JSON, получен Content-Type {content_type!r}.")
+        if not response.content:
+            raise CoffeeApiError("Сервер вернул пустое тело вместо JSON.")
+        try:
+            return response.json()
+        except ValueError as error:
+            raise CoffeeApiError("Сервер вернул некорректный JSON.") from error
 
     def _request(
         self,
@@ -60,4 +79,26 @@ class SampleApisCoffeeClient:
         path: str = "",
         payload: JsonObject | None = None,
     ) -> requests.Response:
-        raise NotImplementedError
+        url = f"{self._base_url}{path}"
+        try:
+            response = requests.request(
+                method,
+                url,
+                json=payload,
+                headers={"Accept": "application/json"},
+                timeout=self._timeout,
+                allow_redirects=False,
+            )
+        except requests.Timeout as error:
+            message = f"Истёк таймаут запроса {method} {url}."
+            if method == "POST":
+                message += " Запись могла быть создана. Проверьте её по метке."
+            raise CoffeeApiError(message) from error
+        except requests.RequestException as error:
+            raise CoffeeApiError(f"Не удалось выполнить {method} {url}.") from error
+
+        if response.status_code == 404:
+            raise CoffeeNotFoundError(f"{method} {url} вернул HTTP 404.")
+        if not 200 <= response.status_code < 300:
+            raise CoffeeApiError(f"{method} {url} вернул HTTP {response.status_code}.")
+        return response
