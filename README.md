@@ -20,7 +20,6 @@ COFFEE_BASE_URL=http://127.0.0.1:8000/coffee/hot PYTHONPATH=src python -m app.ma
 Для публичного API достаточно `PYTHONPATH=src python -m app.main`.
 После DELETE программа проверяет, что запись уже не находится по id.
 
-Дополнительные задания лежат в [city_summary](city_summary/README.md) (ДЗ2) и [library-api](library-api/README.md) (ДЗ3).
 
 ---
 
