@@ -9,7 +9,7 @@
   ```bash
    PYTHONPATH=src python -m app.main
   ```
-   Если публичный API недоступен, поднимите мок и укажите его URL в клиенте:
+   Если публичный API недоступен:
    ```bash
    python mock_server/server.py
    ```
