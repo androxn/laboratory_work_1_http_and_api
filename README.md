@@ -162,5 +162,3 @@ python mock_server/server.py --fault DELETE=drop
         ├── test_client.py              # unit-тесты клиента
         └── test_client_mock_server.py  # integration-тесты клиента
 ```
-
-Удачи на workshop.
