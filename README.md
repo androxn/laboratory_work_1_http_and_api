@@ -5,31 +5,7 @@
 **API:** [SampleAPIs Coffee](https://sampleapis.com/api-list/coffee)  
 **Базовый URL коллекции:** `https://api.sampleapis.com/coffee/hot`
 
-Формат: группы по 4–5 человек, общий результат — запускаемая программа и защита решения.
-
 ---
-
-## Как начать
-
-1. Сделайте **fork** репозитория и клонируйте свой fork:
-   ```bash
-   git clone <адрес-вашего-fork>
-   cd laboratory_work_1_http_and_api
-   ```
-2. Создайте окружение и установите зависимости:
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   python -m pip install -r requirements.txt
-   ```
-3. Реализуйте:
-  - методы клиента в `src/app/client.py`;
-  - сценарий в `src/app/main.py`;
-  - описание POST-запроса в module docstring файла `client.py`.
-4. Проверьте клиента тестами:
-  ```bash
-   pytest
-  ```
    Стартовый код — заглушки (`NotImplementedError`). Сначала большинство тестов **красные**, после реализации клиента — **зелёные**.  
    Два теста про `__init__` могут проходить сразу — это нормально.
 5. Запустите сценарий:
